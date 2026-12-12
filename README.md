@@ -1,25 +1,33 @@
-# Portal de implantação de ERP
+# ERP implementation and go-live approval
 
-Homologue estoque e financeiro da empresa fictícia Lagoa Materiais. Um consultor resolve a pendência e entrega evidência; o cliente registra o teste e aceita a entrada em produção. Cada tentativa anterior permanece visível no histórico.
+[![Ler em português (PT-BR)](docs/readme-pt-br.svg)](README.pt-BR.md)
 
-## Demo local
+Track readiness for a fictional ERP rollout at Lagoa Materiais. A consultant supplies the missing evidence and resolves an issue. A client retests the financial scenario and signs off. The project timeline keeps both the failed attempt and the successful retest.
 
-Com Docker e o plugin Compose, execute `docker compose up -d --build --wait` e abra **http://localhost:8708**. A aplicação aplica a migração e carrega a massa fictícia automaticamente.
+![IMP-008 before go-live with one approved test and three blockers](docs/pendencias.png)
 
-1. Entre como **Caio, consultor**. Há 1 de 2 cenários aprovados e três impedimentos no projeto IMP-008.
-2. Registre a evidência EV-02 e encerre a pendência P-03.
-3. Entre como **Bia, cliente**. Em FIN-02, registre o resultado aprovado e confira os dois testes concluídos.
-4. Aceite a entrada em produção e veja quem autorizou, quando e após quais tentativas.
+*The first screen shows why a successful product registration test alone is insufficient.*
 
-Os botões de acesso abrem sessões locais distintas; você pode usar duas janelas de navegador em perfis separados. Os acessos são exclusivos deste laboratório. Para repetir o cenário inicial com um volume novo, rode o Compose com outro nome de projeto e libere a porta da primeira execução.
+## Launch the portal
 
-## Prontidão e aceite no navegador
+Use PowerShell and Docker Compose in this directory. Run `docker compose up -d --build --wait`, then open [the portal](http://localhost:8708). Next.js applies the database migration and seeds PostgreSQL with the [sample rollout](dados/exemplo/implantacao.json) on startup.
 
-![Impedimentos no projeto antes da homologação financeira](docs/pendencias.png)
+## Complete project IMP-008
 
-![Linha do tempo após o aceite do cliente fictício](docs/aceite.png)
+1. Choose **Entrar como Caio, consultor**. The product registration scenario `CAD-01` has passed. The financial test `FIN-02` has failed, issue `P-03` is open and evidence `EV-02` is missing.
+2. Under **Correção e evidência**, enter a report of 4–1,000 characters describing the correction. Choose **Registrar evidência** and **Encerrar pendência**.
+3. Choose **Entrar como Bia, cliente**. Retest the BRL 75.00 settlement in `FIN-02` and record `aprovado`. Both scenarios should now be approved.
+4. Approve go-live. Confirm that the timeline shows the client, approval time and earlier attempts.
 
-## Testar e encerrar
+![Go-live approval by the client with a timeline of the corrective actions](docs/aceite.png)
+
+## How approval is protected
+
+The [server](src/server/projeto.mjs) verifies the session and role on every action. Only the client can approve go-live. The latest attempt determines the status of each scenario, and all blockers must be cleared. PostgreSQL locks the project row during the transition. Two simultaneous approvals return the same decision.
+
+The role buttons use sample credentials for local sessions. Use separate browser profiles to view both roles at once. A completed project remains in its volume. For a fresh demonstration, stop the previous stack, set `$env:COMPOSE_PROJECT_NAME = 'erp-demo-02'` and repeat the launch command.
+
+## Verify and stop
 
 ```powershell
 docker compose exec app npm run db:migrate
@@ -28,4 +36,8 @@ docker compose exec app npm test
 docker compose down
 ```
 
-As operações de preparação preservam os projetos existentes. Os testes de integração usam um projeto temporário no PostgreSQL e exercitam duas aprovações simultâneas. O servidor Next.js verifica a sessão e o papel a cada ação e bloqueia a linha do projeto enquanto decide se o aceite pode ser registrado. A massa versionada fica em `dados/exemplo/implantacao.json`.
+The preparation commands preserve existing projects. The [test suite](tests/projeto.test.mjs) checks role restrictions and the effect of a new failed test. Its PostgreSQL integration case creates a temporary project, submits two approvals concurrently and checks that the event history and both test attempts remain intact.
+
+---
+
+[**Developer Christian Sousa**](https://christiansousa.dev)
