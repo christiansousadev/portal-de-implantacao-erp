@@ -1,0 +1,22 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment: {POSTGRES_PASSWORD: demo-local, POSTGRES_DB: implantacao}
+    volumes: [implantacao:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD","pg_isready","-U","postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  app:
+    build: .
+    environment: {DATABASE_URL: "postgresql://postgres:demo-local@db/implantacao"}
+    depends_on: {db: {condition: service_healthy}}
+    ports: ["127.0.0.1:${PORTAL_PORT:-8708}:3000"]
+    healthcheck:
+      test: ["CMD","node","-e","fetch('http://localhost:3000/api/saude').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+volumes:
+  implantacao:

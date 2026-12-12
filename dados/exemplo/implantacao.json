@@ -1,0 +1,42 @@
+{
+  "id": "IMP-008",
+  "empresa": "Lagoa Materiais",
+  "prevista": "2026-06-18",
+  "cenarios": [
+    {
+      "id": "CAD-01",
+      "nome": "Cadastro de produtos",
+      "tentativas": [
+        {
+          "resultado": "aprovado",
+          "autor": "Bia",
+          "data": "2026-06-10T13:15:00Z"
+        }
+      ]
+    },
+    {
+      "id": "FIN-02",
+      "nome": "Baixa de título de R$ 75",
+      "tentativas": [
+        {
+          "resultado": "reprovado",
+          "autor": "Bia",
+          "data": "2026-06-10T14:20:00Z"
+        }
+      ]
+    }
+  ],
+  "pendencia": {
+    "id": "P-03",
+    "descricao": "Corrigir a regra de baixa",
+    "responsavel": "Consultor",
+    "aberta": true
+  },
+  "evidencia": {
+    "id": "EV-02",
+    "descricao": "Relatório do teste financeiro",
+    "texto": ""
+  },
+  "eventos": [],
+  "aceite": null
+}
